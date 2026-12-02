@@ -6,7 +6,7 @@ Built with Next.js (App Router), shadcn/ui and Firebase (Authentication and Clou
 
 ## Run it
 
-Requires Node.js 20.9 or later.
+Requires Node.js 24 (22.12 or later also works locally; the Firebase Admin SDK does not load on Node 20).
 
 ```bash
 npm install
@@ -25,6 +25,7 @@ Set these in `.env` (already present for local development):
 | `FIREBASE_API_KEY` | Web API key, used on the server to check passwords. |
 | `FIREBASE_ADMIN_UIDS` | Comma-separated Firebase Auth UIDs that become administrators the first time they sign in. Only needed to get the first administrator in. |
 | `GOOGLE_APPLICATION_CREDENTIALS` | Path to a service-account key. Not needed where the host supplies credentials (Google Cloud, Firebase App Hosting). |
+| `FIREBASE_SERVICE_ACCOUNT` | The service-account key itself (the JSON, or base64 of it), for hosts with no key file such as Vercel. Takes priority over the path above. |
 
 The service account needs the **Cloud Datastore User** and **Firebase Authentication Admin** roles.
 
@@ -100,4 +101,4 @@ legacy/             The previous plain Node server, kept for reference; not used
 
 ## Deploying
 
-Any host that runs Next.js on Node works. On Firebase App Hosting or Cloud Run the service account is provided automatically, so leave `GOOGLE_APPLICATION_CREDENTIALS` unset there. Serve over HTTPS: the session cookie is marked `Secure` in production.
+Any host that runs Next.js on Node 22.12 or later works; `package.json` asks for Node 24, which Vercel picks up automatically. On Firebase App Hosting or Cloud Run the service account is provided automatically, so leave `GOOGLE_APPLICATION_CREDENTIALS` unset there. On Vercel, set `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `FIREBASE_ADMIN_UIDS` and `FIREBASE_SERVICE_ACCOUNT` as environment variables. Serve over HTTPS: the session cookie is marked `Secure` in production.
