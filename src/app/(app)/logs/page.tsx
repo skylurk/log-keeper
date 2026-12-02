@@ -1,18 +1,16 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Loading from "../loading";
-import Link from "next/link";
 import { ScrollText } from "lucide-react";
 import { LocalTime } from "@/components/local-time";
+import { FilterLink, LogNavigation, LogResults, PageLink } from "@/components/logs/log-navigation";
 import { EmptyState, PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { listLogs, listOffices } from "@/lib/data";
 import { requireAdmin } from "@/lib/session";
 import { LOG_CATEGORIES, type LogCategory } from "@/lib/types";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Activity log" };
 
@@ -44,100 +42,88 @@ async function Content({ searchParams }: Props) {
   };
 
   return (
-    <>
+    <LogNavigation>
       <PageHeader
         title="Activity log"
         description="A permanent record of sign-ins, check-ins and every change to offices, forms and receptionists."
       />
       <nav aria-label="Filter by type" className="mb-4 flex gap-1.5 overflow-x-auto pb-1">
         {[{ id: undefined, label: "All activity" }, ...LOG_CATEGORIES].map((item) => (
-          <Link
-            key={item.label}
-            href={href({ category: item.id })}
-            aria-current={category === item.id ? "page" : undefined}
-            className={cn(
-              "shrink-0 rounded-full border px-3 py-1 text-sm transition-colors",
-              category === item.id
-                ? "border-primary bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground",
-            )}
-          >
+          <FilterLink key={item.label} href={href({ category: item.id })} current={category === item.id}>
             {item.label}
-          </Link>
+          </FilterLink>
         ))}
       </nav>
 
-      {entries.length === 0 ? (
-        <EmptyState
-          icon={ScrollText}
-          title={before ? "No matching activity on this page" : "No activity yet"}
-          description={
-            before
-              ? "Keep going to look further back, or return to the latest entries."
-              : "Actions are recorded here as people use Log Keeper."
-          }
-        />
-      ) : (
-        <Card className="overflow-hidden py-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="hidden sm:table-cell">When</TableHead>
-                <TableHead>Activity</TableHead>
-                <TableHead className="hidden md:table-cell">By</TableHead>
-                <TableHead className="hidden lg:table-cell">Type</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {entries.map((entry) => (
-                <TableRow key={entry.id} className="align-top">
-                  <TableCell className="hidden whitespace-nowrap text-muted-foreground sm:table-cell">
-                    <LocalTime iso={entry.at} />
-                  </TableCell>
-                  <TableCell className="whitespace-normal">
-                    <p className="font-medium">{entry.summary}</p>
-                    {entry.changes.length ? (
-                      <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs text-muted-foreground">
-                        {entry.changes.map((change, index) => (
-                          <li key={index}>{change}</li>
-                        ))}
-                      </ul>
-                    ) : null}
-                    <p className="mt-1 text-xs text-muted-foreground md:hidden">
-                      {entry.actorName} · <span className="sm:hidden"><LocalTime iso={entry.at} /></span>
-                    </p>
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">
-                    <p>{entry.actorName}</p>
-                    <p className="text-xs text-muted-foreground capitalize">
-                      {entry.actorRole}
-                      {officeOf(entry) ? ` · ${officeOf(entry)}` : ""}
-                    </p>
-                  </TableCell>
-                  <TableCell className="hidden lg:table-cell">
-                    <Badge variant="secondary">{label(entry.category)}</Badge>
-                  </TableCell>
+      <LogResults>
+        {entries.length === 0 ? (
+          <EmptyState
+            icon={ScrollText}
+            title={before ? "No matching activity on this page" : "No activity yet"}
+            description={
+              before
+                ? "Keep going to look further back, or return to the latest entries."
+                : "Actions are recorded here as people use Log Keeper."
+            }
+          />
+        ) : (
+          <Card className="overflow-hidden py-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="hidden sm:table-cell">When</TableHead>
+                  <TableHead>Activity</TableHead>
+                  <TableHead className="hidden md:table-cell">By</TableHead>
+                  <TableHead className="hidden lg:table-cell">Type</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Card>
-      )}
+              </TableHeader>
+              <TableBody>
+                {entries.map((entry) => (
+                  <TableRow key={entry.id} className="align-top">
+                    <TableCell className="hidden whitespace-nowrap text-muted-foreground sm:table-cell">
+                      <LocalTime iso={entry.at} />
+                    </TableCell>
+                    <TableCell className="whitespace-normal">
+                      <p className="font-medium">{entry.summary}</p>
+                      {entry.changes.length ? (
+                        <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs text-muted-foreground">
+                          {entry.changes.map((change, index) => (
+                            <li key={index}>{change}</li>
+                          ))}
+                        </ul>
+                      ) : null}
+                      <p className="mt-1 text-xs text-muted-foreground md:hidden">
+                        {entry.actorName} · <span className="sm:hidden"><LocalTime iso={entry.at} /></span>
+                      </p>
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell">
+                      <p>{entry.actorName}</p>
+                      <p className="text-xs text-muted-foreground capitalize">
+                        {entry.actorRole}
+                        {officeOf(entry) ? ` · ${officeOf(entry)}` : ""}
+                      </p>
+                    </TableCell>
+                    <TableCell className="hidden lg:table-cell">
+                      <Badge variant="secondary">{label(entry.category)}</Badge>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+        )}
+      </LogResults>
 
       <div className="mt-4 flex items-center justify-between gap-2">
         {before ? (
-          <Button variant="outline" asChild>
-            <Link href={href({ category })}>Latest</Link>
-          </Button>
+          <PageLink href={href({ category })}>Latest</PageLink>
         ) : (
           <span />
         )}
         {nextBefore ? (
-          <Button variant="outline" asChild>
-            <Link href={href({ category, before: nextBefore })}>Older</Link>
-          </Button>
+          <PageLink href={href({ category, before: nextBefore })}>Older</PageLink>
         ) : null}
       </div>
-    </>
+    </LogNavigation>
   );
 }
